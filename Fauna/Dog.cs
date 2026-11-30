@@ -1,7 +1,18 @@
 ﻿namespace Fauna;
 
-public class Dog : Animal
+public class Dog : Animal, IComparable
 {
+    public int CompareTo(object? obj)
+    {
+        if (obj == null)
+            return 1;
+
+        if (obj is not Dog secondDog)
+            throw new ArgumentException("Expected a Dog.", nameof(obj));
+
+        return Weight.CompareTo(secondDog.Weight);
+    }
+
     public Dog(string name, double weight) : this(name)
     {
         Weight = weight;

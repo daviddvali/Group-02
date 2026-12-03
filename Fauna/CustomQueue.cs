@@ -2,9 +2,8 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Fauna
+namespace Fauna;
+
+internal class CustomQueue
 {
-    public class Plane : Vehicle
-    {
-    }
 }

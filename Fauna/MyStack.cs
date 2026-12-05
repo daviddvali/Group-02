@@ -1,46 +1,54 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Fauna;
+﻿namespace Fauna;
 
 class MyStack
 {
-    Object[] objects = new Object[0];
+    private object[] _items = new object[0];
+
     public int Count
     {
         get
         {
-            return objects.Length;
+            return _items.Length;
         }
     }
 
     public void Push(object item)
     {
-
-        Array.Resize(ref objects, objects.Length + 1);
-
-        objects[objects.Length - 1] = item;
-        Console.WriteLine("Pushed: " + item);
+        ArrayResize(ref _items, _items.Length + 1);
+        _items[_items.Length - 1] = item;
     }
 
     public object Pop()
     {
-        var lastIndexValue = objects[objects.Length - 1];
-
-        Array.Resize(ref objects, objects.Length - 1);
-
-        return lastIndexValue;
+        var item = Peek();
+        ArrayResize(ref _items, _items.Length - 1);
+        return item;
     }
-
 
     public object Peek()
     {
+        if(_items.Length == 0)
         {
-            return objects[objects.Length - 1];
-
+            throw new InvalidOperationException("Stack is empty.");
         }
+        return _items[_items.Length - 1];
+    }
+
+    public static void ArrayResize(ref object[] array, int newSize)
+    {
+        object[] temporary = new object[newSize];
+
+        int limit = array.Length;
+        if (newSize < limit)
+        {
+            limit = newSize;
+        }
+
+        for (int i = 0; i < limit; i++)
+        {
+            temporary[i] = array[i];
+        }
+
+        array = temporary;
     }
 }
-

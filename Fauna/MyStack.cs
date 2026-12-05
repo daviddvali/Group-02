@@ -14,14 +14,14 @@ class MyStack
 
     public void Push(object item)
     {
-        ArrayResize(ref _items, _items.Length + 1);
+        Array.Resize(ref _items, _items.Length + 1);
         _items[_items.Length - 1] = item;
     }
 
     public object Pop()
     {
         var item = Peek();
-        ArrayResize(ref _items, _items.Length - 1);
+        Array.Resize(ref _items, _items.Length - 1);
         return item;
     }
 

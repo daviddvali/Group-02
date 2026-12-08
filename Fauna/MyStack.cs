@@ -1,37 +1,72 @@
-﻿namespace Fauna;
+﻿using System.Diagnostics;
+using System.Drawing;
+
+namespace Fauna;
 
 class MyStack
 {
-    private object[] _items = new object[0];
+    //private object[] _items = new object[0];
+
+    private object?[] _array; // Storage for stack elements. Do not rename (binary serialization)
+    private int _size; // Number of items in the stack. Do not rename (binary serialization)
+    private int _version; // Used to keep enumerator in sync w/ collection. Do not rename (binary serialization)
+
+   private const int _defaultCapacity = 10;
+
+
+    public MyStack()
+    {
+        _array = new object[_defaultCapacity];
+        _size = 0;
+        _version = 0;
+    }
 
     public int Count
     {
         get
         {
-            return _items.Length;
+            return _size;
         }
     }
 
-    public void Push(object item)
+    public void Push(object obj)
     {
-        Array.Resize(ref _items, _items.Length + 1);
-        _items[_items.Length - 1] = item;
+        if (_size == _array.Length)
+        {
+            object[] newArray = new object[2 * _array.Length];
+            Array.Copy(_array, newArray, _size);
+            _array = newArray;
+        }
+        _array[_size++] = obj;
+        _version++;
     }
+
 
     public object Pop()
     {
-        var item = Peek();
-        Array.Resize(ref _items, _items.Length - 1);
-        return item;
+        if (_size == 0)
+            throw new InvalidOperationException();
+
+        _version++;
+        object? obj = _array[--_size];
+        _array[_size] = null;     // Free memory quicker.
+        return obj;
+    }
+
+    public void PrintObject()
+    {
+        Debug.WriteLine($"daprint e: {string.Join(", ", _array)}");
+
     }
 
     public object Peek()
     {
-        if(_items.Length == 0)
+        if(_size == 0)
         {
             throw new InvalidOperationException("Stack is empty.");
         }
-        return _items[_items.Length - 1];
+
+        return _array[_size - 1];
     }
 
     public static void ArrayResize(ref object[] array, int newSize)

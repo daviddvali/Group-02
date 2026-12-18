@@ -1,6 +1,8 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Fauna;
 
@@ -10,6 +12,7 @@ class Program
     {
 
         const int count = 100000;
+        
 
 
         Stopwatch stopwatch = new Stopwatch();
@@ -24,33 +27,38 @@ class Program
 
         ArrayList list = new ArrayList();
 
+        
+
         for (int i = 0; i < count; i++)
         {
 
             list.Add(i);
             result1 += 1;
-
+            
 
         };
-        
-       
+
+        list.Insert(9, 99999999);
 
         for (int i = 0; i < count; i++)
         {
             list.Remove(i);
             result1 += 1;
-        }
+         }
 
-       
+
         stopwatch.Stop();
         Console.WriteLine($"ArrayList testing completed in:\nMilliseconds - {stopwatch.ElapsedMilliseconds}\nTicks - {stopwatch.ElapsedTicks}");
         Console.WriteLine($"Result1: {result1}");
         stopwatch.Reset();
 
 
+
+
+
         MyList myList = new MyList();
 
-        Console.WriteLine($"Starting ArrayList testing for {count} iterations");
+        Console.WriteLine($"Starting MyList testing for {count} iterations");
 
         stopwatch.Start();
 
@@ -58,19 +66,20 @@ class Program
  
         for (int i = 0; i < count; i++)
         {
-
-            myList.Add(i);
+             myList.Add(i);
             result2 += 1;
+
+            
 
 
         }
         ;
 
+        myList.Insert(9, 99999999);
 
-
-        for (int i = 0; i < count; i++)
+        for (int i = 1; i < count + 1; i++)
         {
-            myList.Remove(i);
+             myList.Remove(i);
             result2 += 1;
         }
 
@@ -87,45 +96,90 @@ class Program
     }
     class MyList : IList
     {
-        private object?[] _items;
-        private int _count;
+        private object?[] _array;
+         
+        private int _size;
+         public int Count => _size;
+
+        private const int _defaultCapacity = 10;
 
 
         public MyList()
         {
-            _items = new object?[10];
+            _array = new object[_defaultCapacity];
+            _size = 0;
+            
+
         }
 
+
+ 
         public int Add(object? value)
         {
-            if (_items.Length == _count)
-            {
-                _items = new object?[_items.Length * 2];
-            }
-            _count += 1;
-            _items[_items.Length - 1] = value;
+             
 
-            return _items.Length - 1;
+            if ( _size == _array.Length)
+            {
+                object[]  newArray = new object[_array.Length * 2];
+
+                Array.Copy(_array, newArray, _size);
+                _array = newArray;
+            }
+
+            _array[_size++] = value;
+
+            return _size;
 
         }
+
+        public void Remove(object? obj)
+        {
+           
+            int index = Array.IndexOf((Array)_array, obj, 0, _size);
+
+
+            if (index >= 0)
+                RemoveAt(index);
+
+
+        }
+
+
 
         public void Insert(int index, object? value)
         {
-            throw new NotImplementedException();
+            if (index < 0 || index > _size) throw new ArgumentOutOfRangeException(nameof(index));
+
+            if ( _size == _array.Length)
+            {
+                object[]  newArray = new object[_array.Length * 2];
+
+                Array.Copy(_array, newArray, _size);
+                _array = newArray;
+            }
+
+
+            if (index < _size)
+            {
+                Array.Copy(_array, index, _array, index + 1, _size - index);
+            }
+            _array[index] = value;
+            _size++;
         }
 
-        public void Remove(object? value)
-        {
-
-            //Array.Resize(ref _items, _items.Length - 1);
-            //ეს უბრალოდ  არ მაქვს სწორად ვინაიდან აქ უნდა იყოს სერჩი ველიუსი და მერე უნდა მოხდეს წაშლა,
-            //მაგრამ დროის სიმცირის გამო უბრალოდ ვაკლებ 1-ს
-            _count -= 1;
-        }
+        
 
         public void RemoveAt(int index)
         {
-            throw new NotImplementedException();
+            if (index < 0 || index >= _size) throw new ArgumentOutOfRangeException(nameof(index));
+
+            _size--;
+            if (index < _size)
+            {
+                Array.Copy(_array, index + 1, _array, index, _size - index);
+            }
+            _array[_size] = null;
+             
         }
 
         public void Clear()
@@ -140,7 +194,7 @@ class Program
 
         public int IndexOf(object? value)
         {
-            throw new NotImplementedException();
+            return Array.IndexOf((Array)_array, value, 0, _size);
         }
 
         public int IndexOf(object? value, int startIndex)
@@ -153,7 +207,6 @@ class Program
             throw new NotImplementedException();
         }
 
-        public int Count => _items.Length;
 
         public IEnumerator GetEnumerator()
         {

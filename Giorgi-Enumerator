@@ -1,0 +1,381 @@
+using System.Collections;
+using System.Security.AccessControl;
+
+namespace G02_Collections
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            MyList list = new MyList();
+            list.Add("Anano");
+            list.Add("Anuka");
+            list.Add("Kristi");
+            list.Insert(1, "Mariami");
+            list.Add("Adolph");
+            list.Add("David");
+            list.Add("Luka");
+
+
+            for (int i = 0; i < list.Count; i++)
+            {
+                Console.WriteLine($"{i}: {list[i]}");
+            } 
+    MyStack stack = new MyStack();
+    stack.Push("Sandro");
+    stack.Push("Demetre");
+    stack.Push("Shalva");
+    stack.Push("Nana");
+            while (stack.Count > 0)
+            {
+                Console.WriteLine(stack.Pop());
+            }
+            MyQueue queue = new MyQueue();
+            queue.Enqueue("Giorgi");
+            queue.Enqueue("Zviadi");
+            queue.Enqueue("Nukri");
+            queue.Enqueue("Gaiozi");
+            while (queue.Count > 0)
+            {
+                Console.WriteLine(queue.Dequeue());
+            }
+        }
+ 
+    
+    
+    }
+
+
+
+
+
+
+    abstract class BaseCollection : ICollection
+    {
+        protected object[] _items;
+
+        public BaseCollection()
+        {
+            _items = new object[4];
+        }
+
+        public int Count { get; protected set; }
+
+        public void CopyTo(Array array, int index)
+        {
+            if (array == null) throw new ArgumentNullException("array");
+
+
+            if (index < 0) throw new ArgumentOutOfRangeException("index");
+
+            if (array.Length - index < Count) throw new ArgumentException();
+
+            object[] target = (object[])array;
+
+            for (int i = 0; i < Count; i++)
+            {
+                target[index + i] = _items[i];
+            }
+        }
+
+
+
+        public IEnumerator GetEnumerator()
+        {
+            return new BaseEnumerator(_items, Count);
+        }
+
+        private class BaseEnumerator : IEnumerator
+        {
+            private object[] _items;
+            private int _count;
+            private int _index;
+
+            public BaseEnumerator(object[] items, int count)
+            {
+                _items = items;
+                _count = count;
+                _index = -1;
+            }
+
+            public object Current
+            {
+                get
+                {
+                    if (_index < 0 || _index >= _count)
+                    {
+                        throw new InvalidOperationException();
+                    }
+
+                    return _items[_index];
+                }
+            }
+
+            public bool MoveNext()
+            {
+                _index++;
+                return _index < _count;
+            }
+
+            public void Reset()
+            {
+                _index = -1;
+            }
+        }
+
+        public bool IsSynchronized => true;
+        public object SyncRoot => this;
+
+        protected static void ArrayResize(ref object[] array, int newSize)
+        {
+            object[] temporary = new object[newSize];
+
+            int limit = array.Length;
+            if (newSize < limit)
+            {
+                limit = newSize;
+            }
+
+            for (int i = 0; i < limit; i++)
+            {
+                temporary[i] = array[i];
+            }
+
+            array = temporary;
+        }
+
+
+
+    }
+
+    class MyList : BaseCollection, IList
+    {
+        public int Add(object? value)
+        {
+            if (Count == _items.Length)
+            {
+                int capacity;
+                if (_items.Length == 0)
+                {
+                    capacity = 5;
+                }
+                else
+                {
+                    capacity = _items.Length * 2;
+                }
+                ArrayResize(ref _items, capacity);
+            }
+            _items[Count] = value;
+            Count++;
+            return Count - 1;
+        }
+
+        public void Insert(int index, object? value)
+        {
+            if (index < 0 || index > Count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(index));
+            }
+            if (Count == _items.Length)
+            {
+                int capacity;
+                if (_items.Length == 0)
+                {
+                    capacity = 4;
+                }
+                else
+                {
+                    capacity = _items.Length * 2;
+                }
+                ArrayResize(ref _items, capacity);
+
+            }
+            for (int i = Count; i > index; i--)
+            {
+                _items[i] = _items[i - 1];
+            }
+            _items[index] = value;
+            Count++;
+
+        }
+
+        public void Remove(object? value)
+        {
+            for (int i = 0; i < Count; i++)
+            {
+                if (_items[i] == value)
+                {
+                    RemoveAt(i);
+                    return;
+                }
+            }
+        }
+
+        public void RemoveAt(int index)
+        {
+            if (index < 0 || index >= Count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(index));
+            }
+            for (int i = index; i < Count - 1; i++)
+            {
+                _items[i] = _items[i + 1];
+            }
+            Count--;
+            _items[Count] = null;
+        }
+
+        public void Clear()
+        {
+            for (int i = 0; i < Count; i++)
+            {
+                _items[i] = null;
+            }
+            Count = 0;
+        }
+
+        public bool Contains(object? value)
+        {
+            for (int i = 0; i < Count; i++)
+            {
+                if (_items[i] == value)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public int IndexOf(object? value)
+        {
+            for (int i = 0; i < Count; i++)
+            {
+                if (_items[i] == value)
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        public int IndexOf(object? value, int startIndex)
+        {
+            if (startIndex < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(startIndex));
+            }
+            for (int i = startIndex; i < Count; i++)
+            {
+                if (_items[i] == value)
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+
+
+
+
+        public object? this[int index]
+        {
+            get
+            {
+                if (index < 0 || index >= Count)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(index));
+                }
+                return _items[index];
+
+            }
+            set
+            {
+                if (index < 0 || index >= Count)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(index));
+                }
+
+                _items[index] = value;
+            }
+        }
+
+        public bool IsFixedSize => false;
+        public bool IsReadOnly => false;
+    }
+
+    class MyStack : BaseCollection
+    {
+        public void Push(object item)
+        {
+            if ( Count == _items.Length)
+            {
+                ArrayResize(ref _items, _items.Length * 2);
+            }
+
+            _items[Count++] = item;
+        }
+
+        public object Pop()
+        {
+            if ( Count == 0)
+                throw new InvalidOperationException();
+
+            object item = _items[--Count];
+            _items[Count] = null;
+            return item;
+        }
+
+        public object Peek()
+        {
+            if ( Count == 0)
+                throw new InvalidOperationException();
+
+            return _items[Count - 1];
+        }
+    }
+
+
+
+
+
+    class MyQueue : BaseCollection
+    {
+        public void Enqueue(object item)
+        {
+            if (Count == _items.Length)
+            {
+                ArrayResize(ref _items, _items.Length * 2);
+            }
+
+            _items[Count] = item;
+            Count++;
+        }
+
+        public object Dequeue()
+        {
+            if (Count == 0)
+            {
+                throw new InvalidOperationException();
+            }
+            object item = _items[0];
+            for (int i = 0; i < Count - 1; i++)
+            {
+                _items[i] = _items[i + 1];
+            }
+            Count--;
+            _items[Count] = null!;
+            return item;
+
+        }
+
+        public object Peek()
+        {
+            if (Count == 0)
+            {
+                throw new InvalidOperationException();
+            }
+            return _items[0];
+        }
+    }
+}

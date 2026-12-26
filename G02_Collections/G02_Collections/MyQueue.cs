@@ -2,32 +2,50 @@
 
 class MyQueue : BaseCollection
 {
+    private int _first = 0;
+
+    protected override object? GetItem(int index)
+    {
+        int position = (_first + index) % _items.Length;
+        return _items[position];
+    }
+
     public void Enqueue(object? item)
     {
         if (Count == _items.Length)
         {
-            ArrayResize(ref _items, _items.Length * 2);
+            object?[] temporary = new object?[_items.Length * 2];
+            for (int i = 0; i < Count; i++)
+            {
+                temporary[i] = GetItem(i);
+            }
+            _items = temporary;
+            _first = 0;
         }
 
-        _items[Count] = item;
+        int position = (_first + Count) % _items.Length;
+        _items[position] = item;
         Count++;
     }
 
-    //todo: Should be optimized to avoid shifting elements on every dequeue operation.
-    //We can use a circular buffer approach or maintain a head index to avoid shifting elements.
     public object? Dequeue()
     {
         if (Count == 0)
         {
             throw new InvalidOperationException();
         }
-        object? item = _items[0];
-        for (int i = 0; i < Count - 1; i++)
+        object? item = _items[_first];
+        _items[_first] = null;
+        _first++;
+        if (_first == _items.Length)
         {
-            _items[i] = _items[i + 1];
+            _first = 0;
         }
         Count--;
-        _items[Count] = null;
+        if (Count == 0)
+        {
+            _first = 0;
+        }
         return item;
     }
 
@@ -37,6 +55,6 @@ class MyQueue : BaseCollection
         {
             throw new InvalidOperationException();
         }
-        return _items[0];
+        return _items[_first];
     }
 }

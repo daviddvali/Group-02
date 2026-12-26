@@ -88,12 +88,6 @@ class MyList : BaseCollection, IList
         Count = 0;
     }
 
-    //todo: We need this method in the stack and queue as well.
-    public bool Contains(object? value)
-    {
-        return IndexOf(value) >= 0;
-    }
-
     public int IndexOf(object? value)
     {
         return IndexOf(value, 0);

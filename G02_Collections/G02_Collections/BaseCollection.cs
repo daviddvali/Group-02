@@ -13,6 +13,21 @@ abstract class BaseCollection : ICollection
 
     public int Count { get; protected set; }
 
+    protected virtual object? GetItem(int index)
+    {
+        return _items[index];
+    }
+
+    public bool Contains(object? value)
+    {
+        for (int i = 0; i < Count; i++)
+        {
+            if (Equals(GetItem(i), value))
+                return true;
+        }
+        return false;
+    }
+
     public virtual void CopyTo(Array array, int index)
     {
         ArgumentNullException.ThrowIfNull(array);
@@ -23,13 +38,18 @@ abstract class BaseCollection : ICollection
 
         for (int i = 0; i < Count; i++)
         {
-            array.SetValue(_items[i], index + i);
+            array.SetValue(GetItem(i), index + i);
         }
     }
 
     public IEnumerator GetEnumerator()
     {
-        return new MyArrayEnumerator(_items, Count);
+        object?[] items = new object?[Count];
+        for (int i = 0; i < Count; i++)
+        {
+            items[i] = GetItem(i);
+        }
+        return new MyArrayEnumerator(items, Count);
     }
 
     public bool IsSynchronized => true;

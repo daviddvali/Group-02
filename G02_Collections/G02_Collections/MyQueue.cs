@@ -2,6 +2,9 @@
 
 class MyQueue : BaseCollection
 {
+    private int _head = 0;
+    private int _tail = 0;
+
     public void Enqueue(object? item)
     {
         if (Count == _items.Length)
@@ -9,25 +12,28 @@ class MyQueue : BaseCollection
             ArrayResize(ref _items, _items.Length * 2);
         }
 
-        _items[Count] = item;
+        _items[_tail] = item;
+
+        _tail = (_tail + 1) % _items.Length;
+
         Count++;
     }
 
-    //todo: Should be optimized to avoid shifting elements on every dequeue operation.
-    //We can use a circular buffer approach or maintain a head index to avoid shifting elements.
     public object? Dequeue()
     {
         if (Count == 0)
         {
             throw new InvalidOperationException();
         }
-        object? item = _items[0];
-        for (int i = 0; i < Count - 1; i++)
-        {
-            _items[i] = _items[i + 1];
-        }
+
+        object? item = _items[_head];
+
+        _items[_head] = null;
+
+        _head = (_head + 1) % _items.Length;
+
         Count--;
-        _items[Count] = null;
+
         return item;
     }
 
@@ -37,6 +43,42 @@ class MyQueue : BaseCollection
         {
             throw new InvalidOperationException();
         }
-        return _items[0];
+
+        return _items[_head];
+    }
+
+    public bool Contains(object? value)
+    {
+        return IndexOf(value) >= 0;
+    }
+
+    public int IndexOf(object? value)
+    {
+        return IndexOf(value, 0);
+    }
+
+    public int IndexOf(object? value, int startIndex)
+    {
+        ValidateIndex(startIndex);
+
+        for (int i = startIndex; i < Count; i++)
+        {
+            int actualIndex = (_head + i) % _items.Length;
+
+            if (Equals(_items[actualIndex], value))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private void ValidateIndex(int index)
+    {
+        if (index < 0 || index >= Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(index));
+        }
     }
 }

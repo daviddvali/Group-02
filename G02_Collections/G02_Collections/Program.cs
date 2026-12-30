@@ -117,12 +117,6 @@ namespace G02_Collections
         }
 
         public abstract IEnumerator GetEnumerator();
-
-
-
-
-
-
         public bool IsSynchronized => true;
         public object SyncRoot => this;
 
@@ -258,8 +252,7 @@ namespace G02_Collections
             if (_items.Length < min)
             {
                 int newCapacity = _items.Length == 0 ? _defaultCapacity : _items.Length * 2;
-                // Allow the list to grow to maximum possible capacity (~2G elements) before encountering overflow.
-                // Note that this check works even when _items.Length overflowed thanks to the (uint) cast
+                 
                 if ((uint)newCapacity > Array.MaxLength) newCapacity = Array.MaxLength;
                 if (newCapacity < min) newCapacity = min;
                 Capacity = newCapacity;
@@ -274,9 +267,7 @@ namespace G02_Collections
                 {
                     throw new ArgumentOutOfRangeException(nameof(value), "SR.ArgumentOutOfRange_SmallCapacity");
                 }
-
-                // We don't want to update the version number when we change the capacity.
-                // Some existing applications have dependency on this.
+                 
                 if (value != _items.Length)
                 {
                     if (value > 0)
@@ -307,11 +298,9 @@ namespace G02_Collections
         public override IEnumerator GetEnumerator()
         {
             return new MyArrayListEnumerator(_items);
-
              
 
-            //(MyArrayList list, int index, int count)
-        }
+         }
     }
 
 
@@ -447,14 +436,7 @@ namespace G02_Collections
             return new MyStackEnumerator(_array);
         }
 
-        internal int EnumeratorVersion => _version;
-
-        internal object[] GetArray() => _array;
-        internal object? GetElementAt(int index)
-        {
-            return _array[index];
-        }
-        public int getSize() => _size;
+       
 
     }
 }

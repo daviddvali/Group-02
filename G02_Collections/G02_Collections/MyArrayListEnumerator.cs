@@ -37,27 +37,7 @@ namespace G02_Collections
 
         public bool MoveNext()
         {
-            //if (_version != _list._version)
-            //{
-            //    throw new InvalidOperationException(SR.InvalidOperation_EnumFailedVersion);
-            //}
-
-            //if (_isArrayList)
-            //{  // avoid calling virtual methods if we are operating on ArrayList to improve performance
-            //    if (_index < _size - 1)
-            //    {
-            //        _currentElement = _array[++_index];
-            //        return true;
-            //    }
-            //    else
-            //    {
-            //        _currentElement = s_dummyObject;
-            //        _index = _size;
-            //        return false;
-            //    }
-            //}
-            //else
-            //{
+           
                 if (_index < _size - 1)
                 {
                     _currentElement = _array[++_index];
@@ -69,7 +49,7 @@ namespace G02_Collections
                     _currentElement = s_dummyObject;
                     return false;
                 }
-            //}
+            
         }
 
         public object? Current
@@ -78,7 +58,7 @@ namespace G02_Collections
             {
                 object? temp = _currentElement;
                 if (s_dummyObject == temp)
-                { // check if enumeration has not started or has terminated
+                {  
                     if (_index == -1)
                     {
                         throw new InvalidOperationException("SR.InvalidOperation_EnumNotStarted");
@@ -95,11 +75,7 @@ namespace G02_Collections
 
         public void Reset()
         { 
-        //{
-        //    if (_version != _list._version)
-        //    {
-        //        throw new InvalidOperationException(SR.InvalidOperation_EnumFailedVersion);
-        //    }
+        
 
             _currentElement = s_dummyObject;
             _index = -1;

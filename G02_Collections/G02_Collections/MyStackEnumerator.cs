@@ -28,14 +28,12 @@ namespace G02_Collections
             _currentElement = null;
         }
 
-        public object Clone() => MemberwiseClone();
-
+ 
         public bool MoveNext()
         {
             bool retval;
-            //if (_version != _stack._version) throw new InvalidOperationException(SR.InvalidOperation_EnumFailedVersion);
-            if (_index == -2)
-            {  // First call to enumerator.
+             if (_index == -2)
+            {   
                 _index = _size - 1;
                 retval = (_index >= 0);
                 if (retval)
@@ -43,7 +41,7 @@ namespace G02_Collections
                 return retval;
             }
             if (_index == -1)
-            {  // End of enumeration.
+            {   
 
                 return false;
             }
